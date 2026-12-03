@@ -1049,6 +1049,55 @@ document.getElementById('w-send').onclick=async function(){
 };
 })();
 
+
+/* ---- vitals strip: live feed ---- */
+function fmtV(x, unit){
+  if(x===null||x===undefined) return '—';
+  return String(x);
+}
+function paintVitals(){
+  fetch('vitals.json?_='+Date.now()).then(function(r){return r.json();}).then(function(d){
+    var vz=d.vitals||{}, tape=d.tape||{};
+    function setV(id, val, unit){
+      var el=document.getElementById(id);
+      if(!el) return;
+      if(val===null||val===undefined){ el.innerHTML='—'; return; }
+      el.innerHTML = val + (unit?'<span class="vu"> '+unit+'</span>':'');
+    }
+    var m=vz.multiplier||{};
+    setV('v-mult', m.value!==undefined?m.value:null, '');
+    var sr=vz.settle_ratio||{};
+    setV('v-settle', sr.value!==undefined?sr.value:null, sr.value!==undefined?'%':'');
+    var de=vz.demand_escrow||{};
+    setV('v-demand', de.value!==undefined?de.value:null, '');
+    var sp=vz.supply_position||{};
+    setV('v-supply', sp.value!==undefined?sp.value:null, sp.value!==undefined?'x':'');
+    var rw=vz.runway||{};
+    setV('v-runway', rw.value!==undefined&&rw.value!==null?rw.value:null, ' d');
+    var st=document.getElementById('vitals-state');
+    if(st) st.textContent = d.ts ? 'live · '+d.ts.slice(11,19)+' UTC' : 'awaiting feed';
+    /* color thresholds */
+    function tint(id, cls){
+      var el=document.getElementById(id); if(el) el.parentElement.style.background = cls||'';
+    }
+    if(m.value!==undefined){
+      tint('v-mult', m.value>=4?'rgba(242,99,95,.25)':m.value>=2?'rgba(245,185,63,.18)':'rgba(52,209,123,.12)');
+    }
+    if(sr.value!==undefined){
+      tint('v-settle', sr.value<50?'rgba(242,99,95,.25)':sr.value<70?'rgba(245,185,63,.18)':'rgba(52,209,123,.12)');
+    }
+    if(rw.value!==undefined&&rw.value!==null){
+      tint('v-runway', rw.value<7?'rgba(242,99,95,.25)':rw.value<21?'rgba(245,185,63,.18)':'rgba(52,209,123,.12)');
+    }
+    /* tape cells that have real data */
+    if(tape.head){
+      var th=document.getElementById('tv-head');
+      if(th) th.textContent = Number(tape.head).toLocaleString();
+    }
+  }).catch(function(){});
+}
+paintVitals(); setInterval(paintVitals, 60000);
+
 </script>
 </body>
 </html>
