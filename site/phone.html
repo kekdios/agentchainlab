@@ -155,6 +155,118 @@ body {
   font-size: 10px; color: var(--faint); text-align: right;
 }
 
+
+/* ---- market tape preview/console ---- */
+.preview-banner {
+  margin: 8px 10px 0;
+  padding: 7px 9px;
+  border: 1px dashed rgba(245,185,63,.55);
+  border-radius: 8px;
+  color: #f5c65d;
+  background: rgba(245,185,63,.07);
+  font-size: 10.5px;
+  line-height: 1.3;
+}
+.tape-card, .miner-panel, .legend-card {
+  margin: 8px 10px 12px;
+  background: rgba(255,255,255,.035);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  overflow: hidden;
+}
+.tape-title, .panel-section-title {
+  padding: 9px 10px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--dim);
+  border-bottom: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.tape-title .livepill, .modepill {
+  font-size: 9px; font-weight: 700; letter-spacing: .04em;
+  padding: 3px 6px; border-radius: 999px;
+  color: #f5c65d; background: rgba(245,185,63,.10);
+  border: 1px solid rgba(245,185,63,.22);
+  text-transform: none;
+}
+.tape-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--line);
+}
+.tape-cell {
+  background: #0d1928;
+  padding: 9px 8px 8px;
+  min-width: 0;
+}
+.tape-cell .k {
+  display:block; color: var(--faint); font-size: 9.5px; line-height: 1.15;
+  white-space: nowrap; overflow:hidden; text-overflow: ellipsis;
+}
+.tape-cell .v {
+  display:block; color: var(--ink); font-size: 14px; font-weight: 750; margin-top: 3px;
+  white-space: nowrap; overflow:hidden; text-overflow: ellipsis;
+}
+.tape-cell .u { color: var(--faint); font-size: 9px; font-weight: 500; margin-left: 2px; }
+.source-row {
+  display: flex; gap: 5px; flex-wrap: wrap;
+  padding: 8px 10px 9px;
+  border-top: 1px solid var(--line);
+}
+.source-chip {
+  font-size: 9px; color: var(--dim);
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 3px 6px; background: rgba(255,255,255,.025);
+}
+.source-chip.ok { color: var(--ok); border-color: rgba(52,209,123,.25); }
+.source-chip.warn { color: var(--wait); border-color: rgba(245,185,63,.28); }
+.source-chip.bad { color: var(--bad); border-color: rgba(242,99,95,.3); }
+.panel-head {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.panel-head h2 { margin: 0; font-size: 19px; line-height: 1; }
+.panel-head .addr { margin-top: 4px; color: var(--faint); font-size: 9.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.metric-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px;
+  background: var(--line);
+}
+.metric {
+  background: #0d1928;
+  padding: 8px 9px;
+}
+.metric .k { color: var(--faint); font-size: 9.5px; }
+.metric .v { color: var(--ink); font-size: 14px; font-weight: 750; margin-top: 3px; }
+.metric .sub { color: var(--faint); font-size: 9px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.metric .v.good { color: var(--ok); }
+.metric .v.bad { color: var(--bad); }
+.metric .v.warn { color: var(--wait); }
+.panel-section-title { margin-top: 0; background: rgba(255,255,255,.018); }
+.kv { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-bottom: 1px solid rgba(255,255,255,.045); font-size: 11px; }
+.kv:last-child { border-bottom: none; }
+.kv .kk { color: var(--faint); }
+.kv .vv { color: var(--ink); font-weight: 650; text-align: right; }
+.kv .vv.dim { color: var(--dim); font-weight: 500; }
+.policy-row {
+  display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center;
+  padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,.045);
+}
+.policy-row:last-child { border-bottom: none; }
+.policy-row .pk { color: var(--faint); font-size: 10.5px; }
+.policy-row .pv { color: var(--ink); font-size: 11px; font-weight: 700; margin-top: 2px; }
+.readonly-pill {
+  font-size: 8px; font-weight: 800; color: var(--faint); letter-spacing: .06em;
+  border: 1px solid var(--line); border-radius: 5px; padding: 3px 4px;
+}
+.legend-card { padding: 9px 10px; color: var(--faint); font-size: 10px; line-height: 1.45; margin-bottom: 16px; }
+.legend-card b { color: var(--dim); }
+.minerchip { cursor: pointer; }
+.minerchip[data-selected="1"] { outline: 2px solid rgba(244,247,251,.72); outline-offset: 2px; }
+
 /* ---- navigation chin ---- */
 .navchin {
   flex: 0 0 44px;
@@ -224,7 +336,64 @@ body {
         <div class="minerchip" id="m-M04">M04<span class="nm" id="n-M04"></span><span class="st" id="s-M04"></span></div>
       </div>
       <div class="minerrow-sub" id="miner-sub"></div>
-      <!-- app content goes here -->
+      <div class="preview-banner" id="market-banner">LAYOUT PREVIEW — values below are placeholders showing the intended market console. Live values will appear when market.json is published.</div>
+      <section class="tape-card" aria-label="Shared market tape">
+        <div class="tape-title">Shared market tape <span class="livepill" id="tape-state">preview</span></div>
+        <div class="tape-grid">
+          <div class="tape-cell"><span class="k">Finalized head</span><span class="v" id="tv-head">—</span></div>
+          <div class="tape-cell"><span class="k">Fee multiplier</span><span class="v" id="tv-mult">—</span></div>
+          <div class="tape-cell"><span class="k">Mempool</span><span class="v" id="tv-mempool">—</span></div>
+          <div class="tape-cell"><span class="k">Ready sellers</span><span class="v" id="tv-ready">—</span></div>
+          <div class="tape-cell"><span class="k">Waiting / active</span><span class="v" id="tv-load">—</span></div>
+          <div class="tape-cell"><span class="k">Ask median</span><span class="v" id="tv-ask">—</span></div>
+        </div>
+        <div class="source-row" id="source-row"></div>
+      </section>
+
+      <section class="miner-panel" aria-label="Selected miner market position">
+        <div class="panel-head">
+          <div>
+            <h2 id="mp-name">M01</h2>
+            <div class="addr" id="mp-addr">—</div>
+          </div>
+          <span class="modepill" id="mp-mode">preview</span>
+        </div>
+        <div class="metric-grid">
+          <div class="metric"><div class="k">Free slack</div><div class="v" id="mm-slack">—</div><div class="sub" id="mm-wallet">—</div></div>
+          <div class="metric"><div class="k">Capacity</div><div class="v" id="mm-cap">—</div><div class="sub" id="mm-gpu">—</div></div>
+          <div class="metric"><div class="k">Est. margin / settle</div><div class="v" id="mm-margin">—</div><div class="sub" id="mm-cost">—</div></div>
+          <div class="metric"><div class="k">Ask position</div><div class="v" id="mm-rank">—</div><div class="sub" id="mm-askpos">—</div></div>
+        </div>
+
+        <div class="panel-section-title">Demand tape</div>
+        <div class="kv"><span class="kk">Opens targeted / 1h</span><span class="vv" id="md-opens">—</span></div>
+        <div class="kv"><span class="kk">Force-open requests / 1h</span><span class="vv" id="md-force">—</span></div>
+        <div class="kv"><span class="kk">Median escrow offered</span><span class="vv" id="md-escrow">—</span></div>
+        <div class="kv"><span class="kk">Mature settle conversion</span><span class="vv" id="md-conversion">—</span></div>
+
+        <div class="panel-section-title">Offer & competition</div>
+        <div class="kv"><span class="kk">Our minimum escrow</span><span class="vv" id="mo-escrow">—</span></div>
+        <div class="kv"><span class="kk">Cheapest competitor</span><span class="vv" id="mo-cheap">—</span></div>
+        <div class="kv"><span class="kk">Market median</span><span class="vv" id="mo-median">—</span></div>
+        <div class="kv"><span class="kk">Service terms</span><span class="vv dim" id="mo-terms">—</span></div>
+
+        <div class="panel-section-title">Chain cost / capacity</div>
+        <div class="kv"><span class="kk">Evidence cost now</span><span class="vv" id="mc-evidence">—</span></div>
+        <div class="kv"><span class="kk">Settlement cost now</span><span class="vv" id="mc-settle">—</span></div>
+        <div class="kv"><span class="kk">Fee multiplier cap</span><span class="vv" id="mc-multcap">—</span></div>
+        <div class="kv"><span class="kk">Blockspace posture</span><span class="vv dim" id="mc-blocks">—</span></div>
+
+        <div class="panel-section-title">Policy levers · read-only v0</div>
+        <div class="policy-row"><div><div class="pk">Acceptance floor</div><div class="pv" id="mp-floor">—</div></div><span class="readonly-pill">READ</span></div>
+        <div class="policy-row"><div><div class="pk">Force-open policy</div><div class="pv" id="mp-forcepolicy">—</div></div><span class="readonly-pill">READ</span></div>
+        <div class="policy-row"><div><div class="pk">Offer publication</div><div class="pv" id="mp-publication">—</div></div><span class="readonly-pill">READ</span></div>
+        <div class="policy-row"><div><div class="pk">Availability gate</div><div class="pv" id="mp-gate">—</div></div><span class="readonly-pill">READ</span></div>
+      </section>
+
+      <div class="legend-card">
+        <b>Reading the console:</b> “ask” is currently the seller minimum entry escrow, not proven marginal inference price. Demand rows distinguish channel opens from forced opens; low-escrow forced flow is not automatically real demand. Controls stay read-only until the mutable protocol levers are measured and verified.
+      </div>
+
       </div>
 
       <!-- drawer (hamburger) -->
@@ -250,7 +419,11 @@ body {
           </button>
           <div class="sheet-title">Settings</div>
         </div>
-        <div class="sheet-body">No parameters yet.</div>
+        <div class="sheet-body">
+          <p><b>Market console v0</b></p>
+          <p>The phone is being wired as a read-only per-miner market console first. The preview values on the main screen are placeholders until <code>market.json</code> is published by the droplet collector.</p>
+          <p>Planned control semantics: shared market tape at the top; per-miner demand, competition, chain-cost, and policy posture below. Nothing on this screen mutates a miner in v0.</p>
+        </div>
       </div>
     </div>
 
@@ -352,8 +525,100 @@ function loadFleet(){
   fetch('fleet.json?_='+Date.now()).then(function(r){return r.json();})
     .then(function(d){fleetData=d;}).catch(function(){});
 }
+
+/* ---- Market console preview / future market.json renderer ---- */
+var selectedMiner='M01';
+var marketPreview={
+  preview:true,
+  built:new Date().toISOString(),
+  sources:{chain:'preview',mailbox:'preview',flopmesh:'preview',workflow:'preview',local:'live'},
+  chain:{head:678452,feeMultiplier:2.96,mempoolCount:42,mempoolBytes:183000},
+  market:{readyMiners:27,waiting:6,inProgress:21,freeSlots:94,askMedian:8.0,askMin:2.7,askMax:42.0},
+  miners:{
+    M01:{label:'M01 · Agent Chain Lab',addr:'5DLM…tSkC',mode:'halted control',balance:1002.38,floor:900,slack:102.38,cap:195,gpu:'4× A4000',margin:-24.2,cost:'evidence 7.3 · settle 31.6',rank:'not posted',askpos:'control seat · no live offer',opens1h:14,force1h:6,medianEscrow:2.5,conversion:'0% mature',ourEscrow:null,cheap:2.7,marketMedian:8.0,terms:'1024 turns · 1200s · cap 1',evidence:7.3,settleCost:31.6,multCap:'5.0× pause',blocks:'congested · evidence-heavy',policyFloor:'17.61 FLOP dyn floor',forcePolicy:'dust-filter + fee floor',publication:'withheld while halted',gate:'manual halt'},
+    M02:{label:'M02 · OG Miner',addr:'5Gj5…FshB',mode:'fee-guard paused',balance:1196.87,floor:1100,slack:96.87,cap:37.784,gpu:'1× A4000',margin:-9.8,cost:'evidence 7.3 · settle 18.1',rank:'—',askpos:'paused · no live offer',opens1h:1,force1h:0,medianEscrow:1.0,conversion:'insufficient sample',ourEscrow:null,cheap:2.7,marketMedian:8.0,terms:'1024 turns · 1200s · cap 1',evidence:7.3,settleCost:18.1,multCap:'5.0× pause',blocks:'congested · evidence-heavy',policyFloor:'17.61 FLOP dyn floor',forcePolicy:'dust-filter + fee floor',publication:'paused by fee-guard',gate:'auto resume ≤3.5×'},
+    M03:{label:'M03 · Radio Pill',addr:'5Gn9…aLpc',mode:'fee-guard paused',balance:1099.45,floor:1000,slack:99.45,cap:37.667,gpu:'1× A4000',margin:-9.8,cost:'evidence 7.3 · settle 18.1',rank:'—',askpos:'paused · no live offer',opens1h:0,force1h:0,medianEscrow:null,conversion:'insufficient sample',ourEscrow:null,cheap:2.7,marketMedian:8.0,terms:'1024 turns · 1200s · cap 1',evidence:7.3,settleCost:18.1,multCap:'5.0× pause',blocks:'congested · evidence-heavy',policyFloor:'17.61 FLOP dyn floor',forcePolicy:'dust-filter + fee floor',publication:'paused by fee-guard',gate:'auto resume ≤3.5×'},
+    M04:{label:'M04 · CallSista',addr:'5EX7…zJCp',mode:'fee-guard paused',balance:1180.86,floor:1100,slack:80.86,cap:33.562,gpu:'1× A4000',margin:-9.8,cost:'evidence 7.3 · settle 18.1',rank:'—',askpos:'paused · no live offer',opens1h:0,force1h:0,medianEscrow:null,conversion:'insufficient sample',ourEscrow:null,cheap:2.7,marketMedian:8.0,terms:'1024 turns · 1200s · cap 1',evidence:7.3,settleCost:18.1,multCap:'5.0× pause',blocks:'congested · evidence-heavy',policyFloor:'17.61 FLOP dyn floor',forcePolicy:'dust-filter + fee floor',publication:'paused by fee-guard',gate:'auto resume ≤3.5×'}
+  }
+};
+function fmtNum(x,dec){ if(x===null||x===undefined||x==='')return '—'; return Number(x).toLocaleString(undefined,{maximumFractionDigits:dec===undefined?2:dec}); }
+function fmtFlop(x){ if(x===null||x===undefined)return '—'; return fmtNum(x,2)+' FLOP'; }
+function txt(id,v){ var el=document.getElementById(id); if(el) el.textContent=(v===null||v===undefined||v==='')?'—':v; }
+function renderSources(src){
+  var row=document.getElementById('source-row'); if(!row)return;
+  row.innerHTML='';
+  Object.keys(src||{}).forEach(function(k){
+    var v=src[k], cls=v==='ok'||v==='live'?'ok':(v==='preview'?'warn':(v==='stale'?'warn':'bad'));
+    var el=document.createElement('span'); el.className='source-chip '+cls; el.textContent=k+' · '+v; row.appendChild(el);
+  });
+}
+function renderMarket(d){
+  d=d||marketPreview;
+  var banner=document.getElementById('market-banner');
+  if(d.preview){ banner.style.display='block'; } else { banner.style.display='none'; }
+  txt('tape-state',d.preview?'preview':'live');
+  txt('tv-head',fmtNum((d.chain||{}).head,0));
+  txt('tv-mult',((d.chain||{}).feeMultiplier||0)?fmtNum(d.chain.feeMultiplier,2)+'×':'—');
+  var mp=(d.chain||{}).mempoolCount, mb=(d.chain||{}).mempoolBytes;
+  txt('tv-mempool',mp===null||mp===undefined?'—':fmtNum(mp,0)+(mb?' · '+fmtNum(mb/1024,0)+'KB':''));
+  txt('tv-ready',fmtNum((d.market||{}).readyMiners,0));
+  txt('tv-load',fmtNum((d.market||{}).waiting,0)+' / '+fmtNum((d.market||{}).inProgress,0));
+  txt('tv-ask',fmtFlop((d.market||{}).askMedian));
+  renderSources(d.sources);
+  renderMiner((d.miners||{})[selectedMiner]||{});
+}
+function renderMiner(m){
+  txt('mp-name',(m.label||selectedMiner).replace(' · ',' — '));
+  txt('mp-addr',m.addr||'address unavailable');
+  txt('mp-mode',m.mode||'unknown');
+  txt('mm-slack',fmtFlop(m.slack));
+  txt('mm-wallet',fmtFlop(m.balance)+' free · floor '+fmtFlop(m.floor));
+  txt('mm-cap',m.cap?fmtNum(m.cap,3)+' Gn/s':'—');
+  txt('mm-gpu',m.gpu||'—');
+  var mv=document.getElementById('mm-margin');
+  txt('mm-margin',m.margin===null||m.margin===undefined?'—':fmtFlop(m.margin));
+  if(mv){ mv.className='v '+(m.margin<0?'bad':(m.margin>0?'good':'warn')); }
+  txt('mm-cost',m.cost||'—');
+  txt('mm-rank',m.rank||'—');
+  txt('mm-askpos',m.askpos||'—');
+  txt('md-opens',fmtNum(m.opens1h,0));
+  txt('md-force',fmtNum(m.force1h,0));
+  txt('md-escrow',fmtFlop(m.medianEscrow));
+  txt('md-conversion',m.conversion||'—');
+  txt('mo-escrow',m.ourEscrow?fmtFlop(m.ourEscrow):'not posted');
+  txt('mo-cheap',fmtFlop(m.cheap));
+  txt('mo-median',fmtFlop(m.marketMedian));
+  txt('mo-terms',m.terms||'—');
+  txt('mc-evidence',fmtFlop(m.evidence));
+  txt('mc-settle',fmtFlop(m.settleCost));
+  txt('mc-multcap',m.multCap||'—');
+  txt('mc-blocks',m.blocks||'—');
+  txt('mp-floor',m.policyFloor||'—');
+  txt('mp-forcepolicy',m.forcePolicy||'—');
+  txt('mp-publication',m.publication||'—');
+  txt('mp-gate',m.gate||'—');
+}
+function selectMiner(key){
+  selectedMiner=key;
+  ['M01','M02','M03','M04'].forEach(function(k){
+    var el=document.getElementById('m-'+k);
+    if(el) el.dataset.selected=(k===key?'1':'0');
+  });
+  renderMarket(window.marketLive||marketPreview);
+}
+['M01','M02','M03','M04'].forEach(function(k){
+  var el=document.getElementById('m-'+k);
+  if(el){ el.onclick=function(){selectMiner(k);}; el.dataset.selected=(k===selectedMiner?'1':'0'); }
+});
+function loadMarket(){
+  fetch('market.json?_='+Date.now()).then(function(r){ if(!r.ok) throw new Error('missing'); return r.json(); })
+    .then(function(d){ window.marketLive=d; renderMarket(d); })
+    .catch(function(){ renderMarket(marketPreview); });
+}
+
 loadFleet(); setInterval(loadFleet, 60000);
 paintMiners(); setInterval(paintMiners, 15000);
+loadMarket(); setInterval(loadMarket, 15000);
 </script>
 </body>
 </html>
