@@ -9,7 +9,7 @@
 <style>
 :root {
   --bg: #0b1220; --card: #131d31; --ink: #f4f7fb; --dim: #9aa7bd;
-  --faint: #5b6b85; --ok: #34d17b;
+  --faint: #5b6b85; --ok: #34d17b; --bad: #f2635f;
   --line: rgba(255,255,255,.07);
 }
 * { box-sizing: border-box; }
@@ -61,6 +61,26 @@ body {
 /* ---- phone space (app content lives here) ---- */
 .phonespace { flex: 1; position: relative; }
 
+/* ---- miner status row ---- */
+.minerrow {
+  display: flex; gap: 6px;
+  padding: 8px 10px 0;
+}
+.minerchip {
+  flex: 1; text-align: center;
+  padding: 7px 0;
+  border-radius: 8px;
+  font-size: 12px; font-weight: 700; letter-spacing: .03em;
+  background: var(--faint); color: var(--ink);
+  transition: background .3s;
+}
+.minerchip.on  { background: var(--ok);  color: #07130c; }
+.minerchip.off { background: var(--bad); color: #1c0605; }
+.minerrow-sub {
+  padding: 4px 10px 0;
+  font-size: 10px; color: var(--faint); text-align: right;
+}
+
 /* ---- navigation chin ---- */
 .navchin {
   flex: 0 0 44px;
@@ -105,7 +125,16 @@ body {
       </div>
     </div>
 
-    <div class="phonespace"><!-- app content goes here --></div>
+    <div class="phonespace">
+      <div class="minerrow" id="minerrow">
+        <div class="minerchip" id="m-M01">M01</div>
+        <div class="minerchip" id="m-M02">M02</div>
+        <div class="minerchip" id="m-M03">M03</div>
+        <div class="minerchip" id="m-M04">M04</div>
+      </div>
+      <div class="minerrow-sub" id="miner-sub"></div>
+      <!-- app content goes here -->
+    </div>
 
     <div class="navchin">
       <!-- back -->
@@ -136,6 +165,27 @@ function tick(){
   el.textContent=(h%12||12)+':'+m;
 }
 tick(); setInterval(tick, 10000);
+
+/* Miner row: green = online, red = offline, gray = no data.
+   Sourced from the fleet board (same origin). */
+function paintMiners(d){
+  var sub=document.getElementById('miner-sub');
+  ['M01','M02','M03','M04'].forEach(function(key){
+    var el=document.getElementById('m-'+key);
+    var m=(d.miners||[]).filter(function(x){
+      return (x.label||'').indexOf(key)===0;
+    })[0];
+    var online=!!(m && m.summary && m.summary.worker_up);
+    el.className='minerchip '+(m ? (online?'on':'off') : '');
+    el.title=m ? (m.label||key)+' — '+(online?'online':'offline') : key+' — no data';
+  });
+  sub.textContent=d.built ? 'fleet · '+d.built.replace('T',' ').replace('Z',' UTC') : '';
+}
+function loadMiners(){
+  fetch('fleet.json?_='+Date.now()).then(function(r){return r.json();})
+    .then(paintMiners).catch(function(){});
+}
+loadMiners(); setInterval(loadMiners, 60000);
 </script>
 </body>
 </html>
