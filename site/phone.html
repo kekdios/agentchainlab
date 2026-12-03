@@ -142,6 +142,10 @@ body {
   transition: background .3s;
   line-height: 1.15;
 }
+.minerchip .nm {
+  display: block; font-size: 8px; font-weight: 500; opacity: .85;
+  margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .minerchip .st { display: block; font-size: 8.5px; font-weight: 600; opacity: .8; margin-top: 2px; }
 .minerchip.on   { background: var(--ok);   color: #07130c; }
 .minerchip.off  { background: var(--bad);  color: #1c0605; }
@@ -214,10 +218,10 @@ body {
       </div>
       <div class="appscroll">
       <div class="minerrow" id="minerrow">
-        <div class="minerchip" id="m-M01">M01<span class="st" id="s-M01"></span></div>
-        <div class="minerchip" id="m-M02">M02<span class="st" id="s-M02"></span></div>
-        <div class="minerchip" id="m-M03">M03<span class="st" id="s-M03"></span></div>
-        <div class="minerchip" id="m-M04">M04<span class="st" id="s-M04"></span></div>
+        <div class="minerchip" id="m-M01">M01<span class="nm" id="n-M01"></span><span class="st" id="s-M01"></span></div>
+        <div class="minerchip" id="m-M02">M02<span class="nm" id="n-M02"></span><span class="st" id="s-M02"></span></div>
+        <div class="minerchip" id="m-M03">M03<span class="nm" id="n-M03"></span><span class="st" id="s-M03"></span></div>
+        <div class="minerchip" id="m-M04">M04<span class="nm" id="n-M04"></span><span class="st" id="s-M04"></span></div>
       </div>
       <div class="minerrow-sub" id="miner-sub"></div>
       <!-- app content goes here -->
@@ -303,7 +307,8 @@ function paintMiners(){
       var hm=h.miners||{};
       var latest=0;
       ['M01','M02','M03','M04'].forEach(function(key){
-        var el=document.getElementById('m-'+key), st=document.getElementById('s-'+key);
+        var el=document.getElementById('m-'+key), st=document.getElementById('s-'+key),
+            nm=document.getElementById('n-'+key);
         var rec=hm[key], cls='', txt='no data', fm=null;
         if(rec){
           fm=(rec.label||key);
@@ -314,6 +319,7 @@ function paintMiners(){
         } else {
           fm=(fleet.filter(function(x){return (x.label||'').indexOf(key)===0;})[0]||{}).label||key;
         }
+        nm.textContent=fm.replace(/^M\d+\s*[-–—]\s*/,'')||'';
         el.className='minerchip '+cls;
         st.textContent=txt;
         el.title=fm+' — '+txt+(rec&&rec.pause_reason?' ('+rec.pause_reason+')':'');
@@ -324,7 +330,8 @@ function paintMiners(){
       // health.json missing — fall back to fleet board state
       var sub2=document.getElementById('miner-sub');
       ['M01','M02','M03','M04'].forEach(function(key){
-        var el=document.getElementById('m-'+key), st=document.getElementById('s-'+key);
+        var el=document.getElementById('m-'+key), st=document.getElementById('s-'+key),
+            nm=document.getElementById('n-'+key);
         var m=fleet.filter(function(x){return (x.label||'').indexOf(key)===0;})[0];
         var cls='',txt='no data';
         if(m){
@@ -335,6 +342,7 @@ function paintMiners(){
           else{cls='off';txt='crashed';}
         }
         el.className='minerchip '+cls; st.textContent=txt;
+        nm.textContent=((m?m.label:key)||key).replace(/^M\d+\s*[-–—]\s*/,'');
         el.title=(m?m.label:key)+' — '+txt;
       });
       sub2.textContent='stale — health feed unreachable';
