@@ -47,6 +47,11 @@ a{color:var(--acc);text-decoration:none}
  <div class="cell"><div class="l">Active miners</div><div class="v" id="f-miners">—</div></div>
  <div class="cell"><div class="l">Active agents</div><div class="v" id="f-agents">—</div></div>
 </div>
+<div class="grid" style="margin-top:6px">
+ <div class="cell"><div class="l">Registered miners</div><div class="v" id="p-miners">—</div></div>
+ <div class="cell"><div class="l">Sitting it out</div><div class="v" id="p-idle">—</div></div>
+ <div class="cell"><div class="l">Validators</div><div class="v" id="p-vals">—</div></div>
+</div>
 <div class="bar" id="f-bar"></div>
 <div class="legend" id="f-leg"></div>
 
@@ -88,6 +93,14 @@ function paint(){
    leg.appendChild(li);
   }
   document.getElementById("r-miners").textContent=(f.active_miners_24h||"?")+" active";
+  var pop=d.population||{};
+  if(pop.miners_registered){
+    document.getElementById("p-miners").innerHTML=fmt(pop.miners_registered);
+    var idle=pop.miners_registered-(f.active_miners_24h||0);
+    var pct=Math.round(100*idle/pop.miners_registered);
+    document.getElementById("p-idle").innerHTML=fmt(idle)+"<small> "+pct+"%</small>";
+  }
+  if(pop.validators_active)document.getElementById("p-vals").innerHTML=pop.validators_active;
   document.getElementById("r-agents").textContent=(f.active_agents_24h||"?")+" active";
  }).catch(function(){});
 }
