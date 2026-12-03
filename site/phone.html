@@ -291,16 +291,16 @@ document.getElementById('btn-back').onclick=function(){ settings.classList.remov
 
 /* Miner row, three live states:
      green  = worker confirmed up on a reachable box
-     red    = deliberately stopped (ops.paused — manual or cron like feeguard)
-     orange = something is wrong (crashed, unreachable, stale — can't confirm live)
+     orange = deliberately stopped (ops.paused — manual or cron like feeguard)
+     red    = critical (crashed, unreachable, stale — something is wrong)
    Sourced from the fleet board (same origin). */
 function minerState(m){
   if(!m) return {cls:'', txt:'no data'};
-  if(m.ops && m.ops.paused) return {cls:'off', txt:'paused'};
-  if(m.stale) return {cls:'warn', txt:'stale'};
-  if(m.box && m.box.reachable===false) return {cls:'warn', txt:'unreachable'};
+  if(m.ops && m.ops.paused) return {cls:'warn', txt:'paused'};
+  if(m.stale) return {cls:'off', txt:'stale'};
+  if(m.box && m.box.reachable===false) return {cls:'off', txt:'unreachable'};
   if(m.summary && m.summary.worker_up) return {cls:'on', txt:'online'};
-  return {cls:'warn', txt:'crashed'};
+  return {cls:'off', txt:'crashed'};
 }
 function paintMiners(d){
   var sub=document.getElementById('miner-sub');
