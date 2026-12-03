@@ -9,7 +9,7 @@
 <style>
 :root {
   --bg: #0b1220; --card: #131d31; --ink: #f4f7fb; --dim: #9aa7bd;
-  --faint: #5b6b85; --ok: #34d17b; --bad: #f2635f;
+  --faint: #5b6b85; --ok: #34d17b; --bad: #f2635f; --wait: #f5b93f;
   --line: rgba(255,255,255,.07);
 }
 * { box-sizing: border-box; }
@@ -68,14 +68,17 @@ body {
 }
 .minerchip {
   flex: 1; text-align: center;
-  padding: 7px 0;
+  padding: 6px 0 5px;
   border-radius: 8px;
   font-size: 12px; font-weight: 700; letter-spacing: .03em;
   background: var(--faint); color: var(--ink);
   transition: background .3s;
+  line-height: 1.15;
 }
-.minerchip.on  { background: var(--ok);  color: #07130c; }
-.minerchip.off { background: var(--bad); color: #1c0605; }
+.minerchip .st { display: block; font-size: 8.5px; font-weight: 600; opacity: .8; margin-top: 2px; }
+.minerchip.on   { background: var(--ok);   color: #07130c; }
+.minerchip.off  { background: var(--bad);  color: #1c0605; }
+.minerchip.warn { background: var(--wait); color: #201302; }
 .minerrow-sub {
   padding: 4px 10px 0;
   font-size: 10px; color: var(--faint); text-align: right;
@@ -127,10 +130,10 @@ body {
 
     <div class="phonespace">
       <div class="minerrow" id="minerrow">
-        <div class="minerchip" id="m-M01">M01</div>
-        <div class="minerchip" id="m-M02">M02</div>
-        <div class="minerchip" id="m-M03">M03</div>
-        <div class="minerchip" id="m-M04">M04</div>
+        <div class="minerchip" id="m-M01">M01<span class="st" id="s-M01"></span></div>
+        <div class="minerchip" id="m-M02">M02<span class="st" id="s-M02"></span></div>
+        <div class="minerchip" id="m-M03">M03<span class="st" id="s-M03"></span></div>
+        <div class="minerchip" id="m-M04">M04<span class="st" id="s-M04"></span></div>
       </div>
       <div class="minerrow-sub" id="miner-sub"></div>
       <!-- app content goes here -->
@@ -166,18 +169,31 @@ function tick(){
 }
 tick(); setInterval(tick, 10000);
 
-/* Miner row: green = online, red = offline, gray = no data.
+/* Miner row, three live states:
+     green  = worker confirmed up on a reachable box
+     red    = deliberately stopped (ops.paused — manual or cron like feeguard)
+     orange = something is wrong (crashed, unreachable, stale — can't confirm live)
    Sourced from the fleet board (same origin). */
+function minerState(m){
+  if(!m) return {cls:'', txt:'no data'};
+  if(m.ops && m.ops.paused) return {cls:'off', txt:'paused'};
+  if(m.stale) return {cls:'warn', txt:'stale'};
+  if(m.box && m.box.reachable===false) return {cls:'warn', txt:'unreachable'};
+  if(m.summary && m.summary.worker_up) return {cls:'on', txt:'online'};
+  return {cls:'warn', txt:'crashed'};
+}
 function paintMiners(d){
   var sub=document.getElementById('miner-sub');
   ['M01','M02','M03','M04'].forEach(function(key){
-    var el=document.getElementById('m-'+key);
+    var el=document.getElementById('m-'+key), st=document.getElementById('s-'+key);
     var m=(d.miners||[]).filter(function(x){
       return (x.label||'').indexOf(key)===0;
     })[0];
-    var online=!!(m && m.summary && m.summary.worker_up);
-    el.className='minerchip '+(m ? (online?'on':'off') : '');
-    el.title=m ? (m.label||key)+' — '+(online?'online':'offline') : key+' — no data';
+    var s=minerState(m);
+    el.className='minerchip '+s.cls;
+    st.textContent=s.txt;
+    el.title=(m ? m.label : key)+' — '+s.txt+
+      (m && m.ops && m.ops.pause_reason ? ' ('+m.ops.pause_reason+')' : '');
   });
   sub.textContent=d.built ? 'fleet · '+d.built.replace('T',' ').replace('Z',' UTC') : '';
 }
@@ -185,7 +201,7 @@ function loadMiners(){
   fetch('fleet.json?_='+Date.now()).then(function(r){return r.json();})
     .then(paintMiners).catch(function(){});
 }
-loadMiners(); setInterval(loadMiners, 60000);
+loadMiners(); setInterval(loadMiners, 30000);
 </script>
 </body>
 </html>
