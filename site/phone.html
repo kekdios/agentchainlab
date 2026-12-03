@@ -262,6 +262,14 @@ body {
   font-size: 8px; font-weight: 800; color: var(--faint); letter-spacing: .06em;
   border: 1px solid var(--line); border-radius: 5px; padding: 3px 4px;
 }
+
+.panel-section-title.collapsible { cursor: pointer; user-select: none; }
+.panel-section-title .sect-label { pointer-events: none; }
+.panel-section-title .chev {
+  color: var(--faint); font-size: 15px; line-height: 1;
+  transition: transform .16s ease; transform: rotate(0deg);
+}
+.panel-section-title.open .chev { transform: rotate(90deg); }
 .legend-card { padding: 9px 10px; color: var(--faint); font-size: 10px; line-height: 1.45; margin-bottom: 16px; }
 .legend-card b { color: var(--dim); }
 .minerchip { cursor: pointer; }
@@ -600,7 +608,38 @@ function renderMiner(m){
 }
 function selectMiner(key){
   selectedMiner=key;
-  ['M01','M02','M03','M04'].forEach(function(k){
+  
+/* Collapsible detail sections: compact by default on phone. */
+function sectionRows(head){
+  var rows=[], n=head.nextElementSibling;
+  while(n && !n.classList.contains('panel-section-title')){
+    rows.push(n); n=n.nextElementSibling;
+  }
+  return rows;
+}
+function setSectionOpen(head,open){
+  head.classList.toggle('open',!!open);
+  head.setAttribute('aria-expanded',open?'true':'false');
+  sectionRows(head).forEach(function(el){ el.style.display=open?'':'none'; });
+}
+function initCollapsibleSections(){
+  document.querySelectorAll('.miner-panel .panel-section-title').forEach(function(head){
+    if(head.dataset.collapsibleInit)return;
+    head.dataset.collapsibleInit='1';
+    head.classList.add('collapsible');
+    head.setAttribute('role','button');
+    head.setAttribute('tabindex','0');
+    head.innerHTML='<span class="sect-label">'+head.textContent.trim()+'</span><span class="chev">›</span>';
+    setSectionOpen(head,false);
+    head.onclick=function(){ setSectionOpen(head,!head.classList.contains('open')); };
+    head.onkeydown=function(ev){
+      if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); setSectionOpen(head,!head.classList.contains('open')); }
+    };
+  });
+}
+initCollapsibleSections();
+
+['M01','M02','M03','M04'].forEach(function(k){
     var el=document.getElementById('m-'+k);
     if(el) el.dataset.selected=(k===key?'1':'0');
   });
