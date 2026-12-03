@@ -302,6 +302,32 @@ body {
 .wpill.go { color: var(--ok); border-color: rgba(52,209,123,.3); }
 .wpill.no { color: var(--wait); border-color: rgba(245,185,63,.3); }
 
+
+/* ---- vitals strip ---- */
+.vitals {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px;
+  background: var(--line);
+  margin: 8px 10px 0;
+  border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+}
+.vital {
+  background: #0c1826; padding: 7px 5px 6px; text-align: center; min-width: 0;
+}
+.vital .vk {
+  display: block; color: var(--faint); font-size: 8px; line-height: 1.2;
+  text-transform: uppercase; letter-spacing: .04em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.vital .vv {
+  display: block; color: var(--ink); font-size: 13px; font-weight: 750; margin-top: 3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.vital .vu { color: var(--faint); font-size: 8px; font-weight: 500; }
+.vitals-caption {
+  padding: 3px 12px 0; font-size: 8.5px; color: var(--faint);
+  display: flex; justify-content: space-between;
+}
+
 /* ---- navigation chin ---- */
 .navchin {
   flex: 0 0 44px;
@@ -371,6 +397,14 @@ body {
         <div class="minerchip" id="m-M04">M04<span class="nm" id="n-M04"></span><span class="st" id="s-M04"></span></div>
       </div>
       <div class="minerrow-sub" id="miner-sub"></div>
+      <div class="vitals" aria-label="Fleet vitals">
+        <div class="vital"><span class="vk">Multiplier</span><span class="vv" id="v-mult">—</span></div>
+        <div class="vital"><span class="vk">Settle ratio</span><span class="vv" id="v-settle">—</span></div>
+        <div class="vital"><span class="vk">Demand escr</span><span class="vv" id="v-demand">—</span></div>
+        <div class="vital"><span class="vk">Supply pos</span><span class="vv" id="v-supply">—</span></div>
+        <div class="vital"><span class="vk">Runway</span><span class="vv" id="v-runway">—<span class="vu"> d</span></span></div>
+      </div>
+      <div class="vitals-caption"><span>vitals — decision indicators</span><span id="vitals-state">awaiting feed</span></div>
       <div class="preview-banner" id="market-banner">LAYOUT PREVIEW — values below are placeholders showing the intended market console. Live values will appear when market.json is published.</div>
       <section class="tape-card" aria-label="Shared market tape">
         <div class="tape-title">Shared market tape <span class="livepill" id="tape-state">preview</span></div>
