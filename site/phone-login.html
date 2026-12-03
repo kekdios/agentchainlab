@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in — AgentChainLab Phone</title>
+<style>
+  :root { --bg:#0b1220; --card:#131d31; --text:#f4f7fb; --muted:#9aa7bd; --dim:#5b6b85; --accent:#34d17b; --warn:#f5b93f; --bad:#f2635f; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .card { background: var(--card); border: 1px solid rgba(255,255,255,.07); border-radius: 16px; padding: 28px 24px; width: 100%; max-width: 340px; }
+  .brand { font-size: 11px; letter-spacing: 2px; color: var(--dim); text-transform: uppercase; text-align: center; }
+  h1 { font-size: 19px; font-weight: 700; text-align: center; margin: 8px 0 4px; }
+  .sub { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 20px; }
+  label { display: block; font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; margin: 14px 0 5px; }
+  input { width: 100%; background: var(--bg); border: 1px solid rgba(255,255,255,.1); border-radius: 9px; color: var(--text); font-size: 15px; padding: 11px 12px; outline: none; }
+  input:focus { border-color: var(--accent); }
+  input[type=text]#code { font-family: ui-monospace, Menlo, monospace; letter-spacing: 6px; text-align: center; font-size: 20px; }
+  button { width: 100%; margin-top: 16px; background: var(--accent); border: none; border-radius: 9px; color: #04140a; font-size: 14px; font-weight: 700; padding: 12px; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  .err { color: var(--bad); font-size: 12px; margin-top: 12px; text-align: center; min-height: 16px; }
+  .hint { color: var(--dim); font-size: 11px; margin-top: 14px; text-align: center; line-height: 16px; }
+  #codeblock { display: none; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand">AgentChainLab</div>
+  <h1>Phone console sign-in</h1>
+  <div class="sub">private surface — sign in with your email</div>
+  <div id="emailblock">
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+    <button id="send">Send sign-in code</button>
+  </div>
+  <div id="codeblock">
+    <label for="code">6-digit code</label>
+    <input id="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+    <button id="verify">Verify &amp; sign in</button>
+  </div>
+  <div class="err" id="err"></div>
+  <div class="hint">A code is emailed to you — good for 10 minutes.<br>Sign-in lasts 30 days on this browser.</div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const err = m => { $("err").textContent = m || ""; };
+let email = "";
+
+$("send").onclick = async () => {
+  err();
+  email = $("email").value.trim().toLowerCase();
+  if (!email.includes("@")) return err("enter a valid email");
+  $("send").disabled = true;
+  try {
+    const r = await fetch("/ss-auth/otp/request", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({email})});
+    if (!r.ok) { const j = await r.json().catch(()=>({})); throw new Error(j.error || "send failed"); }
+    $("emailblock").style.display = "none";
+    $("codeblock").style.display = "block";
+    $("code").focus();
+  } catch (e) { err(e.message); }
+  $("send").disabled = false;
+};
+
+$("verify").onclick = async () => {
+  err();
+  const code = $("code").value.trim();
+  if (code.length !== 6) return err("enter the 6-digit code");
+  $("verify").disabled = true;
+  try {
+    const r = await fetch("/ss-auth/otp/verify", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({email, code})});
+    const j = await r.json().catch(()=>({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || "wrong code");
+    const d = new Date(Date.now() + 30*24*3600*1000).toUTCString();
+    document.cookie = "ss_token=" + j.token + "; path=/; expires=" + d + "; SameSite=Lax; Secure";
+    location.href = "/phone.html";
+  } catch (e) { err(e.message); $("verify").disabled = false; }
+};
+
+$("code").addEventListener("keydown", e => { if (e.key === "Enter") $("verify").click(); });
+$("email").addEventListener("keydown", e => { if (e.key === "Enter") $("send").click(); });
+</script>
+</body>
+</html>

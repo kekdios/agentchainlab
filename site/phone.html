@@ -275,6 +275,33 @@ body {
 .minerchip { cursor: pointer; }
 .minerchip[data-selected="1"] { outline: 2px solid rgba(244,247,251,.72); outline-offset: 2px; }
 
+
+/* ---- wallet sheet ---- */
+.wsec { margin-bottom: 14px; background: rgba(255,255,255,.035); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.wsec-t { padding: 8px 10px 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+.wsec-b { padding: 10px; }
+.waddr { font-family: ui-monospace, Menlo, monospace; font-size: 10px; color: var(--dim); word-break: break-all; line-height: 1.5; }
+.wbal { font-size: 26px; font-weight: 800; color: var(--ink); margin: 4px 0 2px; }
+.wbal .u { font-size: 13px; color: var(--faint); font-weight: 600; }
+.wsub { font-size: 10px; color: var(--faint); }
+.wbtn { display: block; width: 100%; margin-top: 8px; background: var(--ok); border: none; border-radius: 9px; color: #04140a; font-size: 13px; font-weight: 700; padding: 10px; cursor: pointer; }
+.wbtn:disabled { opacity: .4; cursor: default; }
+.wbtn.secondary { background: rgba(255,255,255,.08); color: var(--dim); font-weight: 600; }
+.wbtn.warn { background: var(--wait); color: #201302; }
+.win { width: 100%; background: var(--bg); border: 1px solid rgba(255,255,255,.1); border-radius: 8px; color: var(--ink); font-size: 13px; padding: 9px 10px; outline: none; margin-top: 6px; font-family: ui-monospace, Menlo, monospace; }
+.win:focus { border-color: var(--ok); }
+.wlabel { font-size: 10px; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; margin-top: 8px; }
+.wstatus { font-size: 11px; line-height: 1.45; margin-top: 8px; min-height: 15px; }
+.wstatus.err { color: var(--bad); }
+.wstatus.okk { color: var(--ok); }
+.wstatus.dim { color: var(--faint); }
+.wseed { display: none; margin-top: 8px; background: var(--bg); border: 1px dashed rgba(242,99,95,.4); border-radius: 8px; padding: 9px; font-family: ui-monospace, Menlo, monospace; font-size: 11px; line-height: 1.6; color: var(--wait); word-break: break-word; }
+.wlog { font-family: ui-monospace, Menlo, monospace; font-size: 9.5px; color: var(--dim); line-height: 1.6; max-height: 120px; overflow-y: auto; }
+.wlog .lt { color: var(--faint); }
+.wpill { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--line); color: var(--faint); }
+.wpill.go { color: var(--ok); border-color: rgba(52,209,123,.3); }
+.wpill.no { color: var(--wait); border-color: rgba(245,185,63,.3); }
+
 /* ---- navigation chin ---- */
 .navchin {
   flex: 0 0 44px;
@@ -415,6 +442,7 @@ body {
           </div>
         </div>
         <div class="ditem">Phone</div>
+        <div class="ditem" id="ditem-wallet" style="cursor:pointer">Wallet</div>
       </div>
 
       <!-- settings screen (gear) -->
@@ -434,6 +462,59 @@ body {
         </div>
       </div>
     </div>
+
+
+      <!-- wallet screen -->
+      <div class="sheet" id="wallet">
+        <div class="sheet-head">
+          <button class="hbtn" id="btn-wback" aria-label="Back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <div class="sheet-title">Wallet <span style="font-size:9px;color:var(--wait);font-weight:600;margin-left:4px">TESTNET</span></div>
+        </div>
+        <div class="sheet-body">
+
+          <div class="wsec">
+            <div class="wsec-t">Identity <span class="wpill" id="w-keystate">…</span></div>
+            <div class="wsec-b">
+              <div class="waddr" id="w-addr">—</div>
+              <div class="wbal"><span id="w-bal">—</span><span class="u"> FLOP</span></div>
+              <div class="wsub" id="w-balsub">testnet — no monetary value</div>
+              <button class="wbtn secondary" id="w-copy">Copy address</button>
+              <button class="wbtn secondary" id="w-reveal">Reveal seed phrase</button>
+              <div class="wseed" id="w-seed"></div>
+              <button class="wbtn secondary" id="w-regen" style="color:var(--bad)">Generate new wallet (destroys local key)</button>
+            </div>
+          </div>
+
+          <div class="wsec">
+            <div class="wsec-t">Faucet <span class="wpill" id="w-fpill">checking…</span></div>
+            <div class="wsec-b">
+              <div class="wsub" id="w-finfo">checking claim availability…</div>
+              <button class="wbtn" id="w-claim" disabled>Claim 10 FLOP</button>
+              <div class="wstatus dim" id="w-fstatus"></div>
+            </div>
+          </div>
+
+          <div class="wsec">
+            <div class="wsec-t">Send</div>
+            <div class="wsec-b">
+              <div class="wlabel">Recipient</div>
+              <input class="win" id="w-to" placeholder="5…" spellcheck="false">
+              <div class="wlabel">Amount (FLOP)</div>
+              <input class="win" id="w-amt" inputmode="decimal" placeholder="0.0">
+              <button class="wbtn" id="w-send" disabled>Send</button>
+              <div class="wstatus dim" id="w-sstatus"></div>
+            </div>
+          </div>
+
+          <div class="wsec">
+            <div class="wsec-t">Activity</div>
+            <div class="wsec-b"><div class="wlog" id="w-log"><span class="lt">no activity yet</span></div></div>
+          </div>
+
+        </div>
+      </div>
 
     <div class="navchin">
       <!-- back -->
@@ -658,6 +739,241 @@ function loadMarket(){
 loadFleet(); setInterval(loadFleet, 60000);
 paintMiners(); setInterval(paintMiners, 15000);
 loadMarket(); setInterval(loadMarket, 15000);
+
+/* ================= testnet wallet =================
+   Keys are generated and stored ONLY in this browser (localStorage).
+   Testnet only — no monetary value. Never paste a mainnet seed here. */
+(function(){
+var sheet=document.getElementById('wallet');
+document.getElementById('ditem-wallet').onclick=function(){
+  drawer.classList.remove('open'); scrim.classList.remove('open');
+  sheet.classList.add('open'); walletInit();
+};
+document.getElementById('btn-wback').onclick=function(){ sheet.classList.remove('open'); };
+
+var LS_KEY='tw_seed', LS_CLAIM='tw_lastclaim', LS_LOG='tw_log';
+var libs=null, api=null, pair=null, initStarted=false;
+
+function wlog(msg){
+  try{
+    var rows=JSON.parse(localStorage.getItem(LS_LOG)||'[]');
+    rows.unshift({t:new Date().toISOString().slice(5,16).replace('T',' '),m:msg});
+    rows=rows.slice(0,30);
+    localStorage.setItem(LS_LOG,JSON.stringify(rows));
+    paintLog();
+  }catch(e){}
+}
+function paintLog(){
+  var rows=[];
+  try{ rows=JSON.parse(localStorage.getItem(LS_LOG)||'[]'); }catch(e){}
+  var el=document.getElementById('w-log');
+  el.innerHTML = rows.length ? rows.map(function(r){
+    return '<div><span class="lt">'+r.t+'</span> '+r.m+'</div>';
+  }).join('') : '<span class="lt">no activity yet</span>';
+}
+function st(id,msg,cls){
+  var el=document.getElementById(id);
+  el.textContent=msg||''; el.className='wstatus '+(cls||'dim');
+}
+
+async function loadLibs(){
+  if(libs) return libs;
+  var CDNS=[
+    'https://esm.sh/',
+    'https://cdn.jsdelivr.net/npm/'
+  ];
+  // esm.sh serves proper ES modules incl. the wasm-crypto build
+  var base=CDNS[0];
+  var uc=await import(base+'@polkadot/util-crypto@13');
+  var ut=await import(base+'@polkadot/util@13');
+  var kr=await import(base+'@polkadot/keyring@13');
+  var ap=await import(base+'@polkadot/api@15');
+  libs={uc:uc,ut:ut,Keyring:kr.Keyring,ApiPromise:ap.ApiPromise,WsProvider:ap.WsProvider};
+  return libs;
+}
+
+async function walletInit(){
+  paintLog();
+  if(initStarted) { refreshBalance(); faucetCheck(); return; }
+  initStarted=true;
+  st('w-fstatus','loading crypto libraries…','dim');
+  document.getElementById('w-keystate').textContent='loading';
+  try{
+    var L=await loadLibs();
+    await L.uc.cryptoWaitReady();
+  }catch(e){
+    document.getElementById('w-keystate').textContent='lib error';
+    st('w-fstatus','could not load crypto libs: '+String(e).slice(0,120),'err');
+    return;
+  }
+  var seed=localStorage.getItem(LS_KEY);
+  if(!seed){
+    seed=libs.uc.mnemonicGenerate();
+    localStorage.setItem(LS_KEY,seed);
+    wlog('wallet created');
+  }
+  var kr=new libs.Keyring({type:'sr25519',ss58Format:42});
+  pair=kr.addFromMnemonic(seed);
+  document.getElementById('w-addr').textContent=pair.address;
+  document.getElementById('w-keystate').textContent='ready';
+  document.getElementById('w-send').disabled=false;
+  connectChain();
+  faucetCheck();
+}
+
+async function connectChain(){
+  if(api) return;
+  try{
+    var provider=new libs.WsProvider('wss://testnet.flop.network');
+    api=await libs.ApiPromise.create({provider:provider});
+    refreshBalance();
+    setInterval(refreshBalance,15000);
+  }catch(e){
+    document.getElementById('w-balsub').textContent='chain connection failed — retrying';
+    api=null;
+    setTimeout(connectChain,8000);
+  }
+}
+
+async function refreshBalance(){
+  if(!api||!pair) return;
+  try{
+    var acc=await api.query.system.account(pair.address);
+    var free=acc.data.free.toBigInt();
+    var flop=Number(free)/1e18;
+    document.getElementById('w-bal').textContent=flop.toLocaleString(undefined,{maximumFractionDigits:4});
+    document.getElementById('w-balsub').textContent='testnet — no monetary value · updated '+new Date().toUTCString().slice(17,25)+' UTC';
+  }catch(e){
+    document.getElementById('w-balsub').textContent='balance query failed';
+  }
+}
+
+/* ---- identity buttons ---- */
+document.getElementById('w-copy').onclick=function(){
+  if(!pair) return;
+  navigator.clipboard.writeText(pair.address);
+  this.textContent='copied!';
+  var b=this; setTimeout(function(){b.textContent='Copy address';},1500);
+};
+document.getElementById('w-reveal').onclick=function(){
+  var el=document.getElementById('w-seed');
+  if(el.style.display==='block'){ el.style.display='none'; this.textContent='Reveal seed phrase'; return; }
+  el.textContent=localStorage.getItem(LS_KEY)||'';
+  el.style.display='block';
+  this.textContent='Hide seed phrase';
+  wlog('seed revealed on screen');
+};
+document.getElementById('w-regen').onclick=function(){
+  if(!confirm('Really destroy the local key and generate a new wallet? Any testnet balance on the old address is lost unless you saved the seed.')) return;
+  localStorage.removeItem(LS_KEY);
+  localStorage.removeItem(LS_CLAIM);
+  location.reload();
+};
+
+/* ---- faucet ----
+   check: faucet /health reachable + local 24h cooldown. If a claim is
+   available the button lights up — tap once to sign+submit. */
+async function faucetCheck(){
+  var pill=document.getElementById('w-fpill'), info=document.getElementById('w-finfo'),
+      btn=document.getElementById('w-claim');
+  try{
+    var h=await fetch('/faucet-api/health').then(function(r){return r.json();});
+    if(!h.connected){ pill.textContent='offline'; pill.className='wpill no'; info.textContent='faucet not connected to chain'; return; }
+  }catch(e){
+    pill.textContent='unreachable'; pill.className='wpill no';
+    info.textContent='faucet status unreachable through proxy'; return;
+  }
+  var last=parseInt(localStorage.getItem(LS_CLAIM)||'0',10);
+  var now=Date.now(), cooldown=24*3600*1000, remain=last+cooldown-now;
+  if(remain>0){
+    var hrs=Math.floor(remain/3600000), mins=Math.ceil((remain%3600000)/60000);
+    pill.textContent='cooldown'; pill.className='wpill no';
+    info.textContent='next claim in ~'+hrs+'h '+mins+'m (per-address 24h limit)';
+    btn.disabled=true;
+    return;
+  }
+  pill.textContent='available'; pill.className='wpill go';
+  info.textContent='a drip is available — one tap signs and submits the claim';
+  btn.disabled=false;
+}
+
+document.getElementById('w-claim').onclick=async function(){
+  if(!pair) return;
+  var btn=this; btn.disabled=true;
+  st('w-fstatus','fetching chain params…','dim');
+  try{
+    var ch=await fetch('/faucet-api/chain').then(function(r){return r.json();});
+    var genesis=ch.genesisHash;
+    var nonce=String(Date.now());
+    var payload='<Bytes>flop-faucet-agent/v1|'+genesis+'|'+pair.address+'|'+nonce+'</Bytes>';
+    var sig=libs.ut.u8aToHex(pair.sign(libs.ut.stringToU8a(payload)));
+    st('w-fstatus','submitting claim…','dim');
+    var r=await fetch('/faucet-api/v1/testnet/agent-claims',{
+      method:'POST', headers:{'content-type':'application/json'},
+      body: JSON.stringify({address:pair.address, nonce:nonce, signature:sig})
+    });
+    var j=await r.json().catch(function(){return {};});
+    if(r.ok&&(j.ok||j.status==='ok'||j.accepted||j.success)){
+      localStorage.setItem(LS_CLAIM,String(Date.now()));
+      st('w-fstatus','claim accepted — 10 FLOP incoming','okk');
+      wlog('faucet claim accepted');
+      setTimeout(refreshBalance,6000);
+      faucetCheck();
+    }else if((j.reason||'')==='faucet_busy'){
+      st('w-fstatus','faucet queue is full right now — try again in a minute or two','dim');
+      btn.disabled=false;
+    }else{
+      st('w-fstatus','claim response: '+JSON.stringify(j).slice(0,140),'err');
+      wlog('faucet claim rejected/error');
+      if(JSON.stringify(j).match(/cooldown|24|limit|rate/i)){
+        localStorage.setItem(LS_CLAIM,String(Date.now()));
+      }
+      setTimeout(faucetCheck,3000);
+    }
+  }catch(e){
+    st('w-fstatus','claim failed: '+String(e).slice(0,120),'err');
+    btn.disabled=false;
+  }
+};
+
+/* ---- send ---- */
+document.getElementById('w-send').onclick=async function(){
+  if(!api||!pair) return;
+  var to=document.getElementById('w-to').value.trim();
+  var amt=parseFloat(document.getElementById('w-amt').value);
+  if(!to||to.length<40) return st('w-sstatus','enter a full recipient address','err');
+  if(!amt||amt<=0) return st('w-sstatus','enter an amount','err');
+  var btn=this; btn.disabled=true;
+  st('w-sstatus','signing…','dim');
+  try{
+    var planck=BigInt(Math.round(amt*1e18));
+    var tx=api.tx.balances.transferKeepAlive(to,planck);
+    st('w-sstatus','broadcasting…','dim');
+    var unsub=await tx.signAndSend(pair,function(res){
+      if(res.status.isInBlock){
+        st('w-sstatus','in block '+res.status.asInBlock.toHex().slice(0,14)+'…','okk');
+        wlog('sent '+amt+' FLOP → '+to.slice(0,10)+'…');
+        refreshBalance();
+      }
+      if(res.status.isFinalized){
+        st('w-sstatus','finalized ✓ '+amt+' FLOP sent','okk');
+        if(unsub) unsub();
+        btn.disabled=false;
+        setTimeout(refreshBalance,1000);
+      }
+      if(res.isError){
+        st('w-sstatus','transaction error','err');
+        if(unsub) unsub();
+        btn.disabled=false;
+      }
+    });
+  }catch(e){
+    st('w-sstatus','send failed: '+String(e).slice(0,120),'err');
+    btn.disabled=false;
+  }
+};
+})();
+
 </script>
 </body>
 </html>
