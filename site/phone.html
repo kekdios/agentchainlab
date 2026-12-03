@@ -608,7 +608,13 @@ function renderMiner(m){
 }
 function selectMiner(key){
   selectedMiner=key;
-  
+  ['M01','M02','M03','M04'].forEach(function(k){
+    var el=document.getElementById('m-'+k);
+    if(el) el.dataset.selected=(k===key?'1':'0');
+  });
+  renderMarket(window.marketLive||marketPreview);
+}
+
 /* Collapsible detail sections: compact by default on phone. */
 function sectionRows(head){
   var rows=[], n=head.nextElementSibling;
@@ -639,12 +645,6 @@ function initCollapsibleSections(){
 }
 initCollapsibleSections();
 
-['M01','M02','M03','M04'].forEach(function(k){
-    var el=document.getElementById('m-'+k);
-    if(el) el.dataset.selected=(k===key?'1':'0');
-  });
-  renderMarket(window.marketLive||marketPreview);
-}
 ['M01','M02','M03','M04'].forEach(function(k){
   var el=document.getElementById('m-'+k);
   if(el){ el.onclick=function(){selectMiner(k);}; el.dataset.selected=(k===selectedMiner?'1':'0'); }
