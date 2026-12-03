@@ -289,39 +289,63 @@ scrim.onclick=function(){ drawer.classList.remove('open'); scrim.classList.remov
 document.getElementById('btn-settings').onclick=function(){ settings.classList.add('open'); };
 document.getElementById('btn-back').onclick=function(){ settings.classList.remove('open'); };
 
-/* Miner row, three live states:
-     green  = worker confirmed up on a reachable box
-     orange = deliberately stopped (ops.paused — manual or cron like feeguard)
-     red    = critical (crashed, unreachable, stale — something is wrong)
-   Sourced from the fleet board (same origin). */
-function minerState(m){
-  if(!m) return {cls:'', txt:'no data'};
-  if(m.ops && m.ops.paused) return {cls:'warn', txt:'paused'};
-  if(m.stale) return {cls:'off', txt:'stale'};
-  if(m.box && m.box.reachable===false) return {cls:'off', txt:'unreachable'};
-  if(m.summary && m.summary.worker_up) return {cls:'on', txt:'online'};
-  return {cls:'off', txt:'crashed'};
-}
-function paintMiners(d){
+/* Miner row — live health feed (SSH-tunnel probes every ~15s):
+     green  = online   — /session/info answered
+     orange = paused   — deliberately stopped (manual or cron)
+     red    = down     — endpoint not answering, not paused (critical)
+   fleet.json still feeds labels/pause reasons + the freshness line. */
+var fleetData=null;
+function paintMiners(){
   var sub=document.getElementById('miner-sub');
-  ['M01','M02','M03','M04'].forEach(function(key){
-    var el=document.getElementById('m-'+key), st=document.getElementById('s-'+key);
-    var m=(d.miners||[]).filter(function(x){
-      return (x.label||'').indexOf(key)===0;
-    })[0];
-    var s=minerState(m);
-    el.className='minerchip '+s.cls;
-    st.textContent=s.txt;
-    el.title=(m ? m.label : key)+' — '+s.txt+
-      (m && m.ops && m.ops.pause_reason ? ' ('+m.ops.pause_reason+')' : '');
-  });
-  sub.textContent=d.built ? 'fleet · '+d.built.replace('T',' ').replace('Z',' UTC') : '';
+  var fleet=(fleetData&&fleetData.miners)||[];
+  fetch('health.json?_='+Date.now()).then(function(r){return r.json();})
+    .then(function(h){
+      var hm=h.miners||{};
+      var latest=0;
+      ['M01','M02','M03','M04'].forEach(function(key){
+        var el=document.getElementById('m-'+key), st=document.getElementById('s-'+key);
+        var rec=hm[key], cls='', txt='no data', fm=null;
+        if(rec){
+          fm=(rec.label||key);
+          if(rec.state==='online'){cls='on';txt='online';}
+          else if(rec.state==='paused'){cls='warn';txt='paused';}
+          else if(rec.state==='down'){cls='off';txt='down';}
+          if(rec.checked) latest=Math.max(latest,Date.parse(rec.checked.replace(' ','T')+'Z'));
+        } else {
+          fm=(fleet.filter(function(x){return (x.label||'').indexOf(key)===0;})[0]||{}).label||key;
+        }
+        el.className='minerchip '+cls;
+        st.textContent=txt;
+        el.title=fm+' — '+txt+(rec&&rec.pause_reason?' ('+rec.pause_reason+')':'');
+      });
+      sub.textContent=latest ? 'live · '+new Date(latest).toUTCString().slice(17,25)+' UTC' : '';
+    })
+    .catch(function(){
+      // health.json missing — fall back to fleet board state
+      var sub2=document.getElementById('miner-sub');
+      ['M01','M02','M03','M04'].forEach(function(key){
+        var el=document.getElementById('m-'+key), st=document.getElementById('s-'+key);
+        var m=fleet.filter(function(x){return (x.label||'').indexOf(key)===0;})[0];
+        var cls='',txt='no data';
+        if(m){
+          if(m.ops&&m.ops.paused){cls='warn';txt='paused';}
+          else if(m.stale){cls='off';txt='stale';}
+          else if(m.box&&m.box.reachable===false){cls='off';txt='unreachable';}
+          else if(m.summary&&m.summary.worker_up){cls='on';txt='online';}
+          else{cls='off';txt='crashed';}
+        }
+        el.className='minerchip '+cls; st.textContent=txt;
+        el.title=(m?m.label:key)+' — '+txt;
+      });
+      sub2.textContent='stale — health feed unreachable';
+    });
 }
-function loadMiners(){
+function loadFleet(){
   fetch('fleet.json?_='+Date.now()).then(function(r){return r.json();})
-    .then(paintMiners).catch(function(){});
+    .then(function(d){fleetData=d;}).catch(function(){});
 }
-loadMiners(); setInterval(loadMiners, 30000);
+loadFleet(); setInterval(loadFleet, 60000);
+paintMiners(); setInterval(paintMiners, 15000);
 </script>
 </body>
 </html>
