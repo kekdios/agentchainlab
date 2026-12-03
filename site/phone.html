@@ -897,6 +897,48 @@ async function faucetCheck(){
   btn.disabled=false;
 }
 
+var retryTimer=null;
+function claimRetry(nonce, genesis, attempt){
+  attempt=attempt||1;
+  if(attempt>8){
+    st('w-fstatus','faucet queue stayed full — try again later','err');
+    document.getElementById('w-claim').disabled=false;
+    return;
+  }
+  var wait=45;
+  st('w-fstatus','queue full — auto-retry '+attempt+'/8 in '+wait+'s…','dim');
+  retryTimer=setTimeout(async function(){
+    st('w-fstatus','retrying claim…','dim');
+    try{
+      var nonce2=String(Date.now());
+      var payload='<Bytes>flop-faucet-agent/v1|'+genesis+'|'+pair.address+'|'+nonce2+'</Bytes>';
+      var sig=libs.ut.u8aToHex(pair.sign(libs.ut.stringToU8a(payload)));
+      var r=await fetch('/faucet-api/v1/testnet/agent-claims',{
+        method:'POST', headers:{'content-type':'application/json'},
+        body: JSON.stringify({address:pair.address, nonce:nonce2, signature:sig})
+      });
+      var j=await r.json().catch(function(){return {};});
+      if(r.ok&&(j.ok||j.status==='ok'||j.accepted||j.success)){
+        localStorage.setItem(LS_CLAIM,String(Date.now()));
+        st('w-fstatus','claim accepted — 10 FLOP incoming','okk');
+        wlog('faucet claim accepted (after retries)');
+        setTimeout(refreshBalance,6000);
+        faucetCheck();
+      }else if((j.reason||'')==='faucet_busy'){
+        claimRetry(nonce2, genesis, attempt+1);
+      }else{
+        st('w-fstatus','claim response: '+JSON.stringify(j).slice(0,140),'err');
+        if(JSON.stringify(j).match(/cooldown|24|limit|rate/i)) localStorage.setItem(LS_CLAIM,String(Date.now()));
+        document.getElementById('w-claim').disabled=false;
+        setTimeout(faucetCheck,3000);
+      }
+    }catch(e){
+      st('w-fstatus','retry failed: '+String(e).slice(0,110),'err');
+      document.getElementById('w-claim').disabled=false;
+    }
+  }, wait*1000);
+}
+
 document.getElementById('w-claim').onclick=async function(){
   if(!pair) return;
   var btn=this; btn.disabled=true;
@@ -920,8 +962,7 @@ document.getElementById('w-claim').onclick=async function(){
       setTimeout(refreshBalance,6000);
       faucetCheck();
     }else if((j.reason||'')==='faucet_busy'){
-      st('w-fstatus','faucet queue is full right now — try again in a minute or two','dim');
-      btn.disabled=false;
+      claimRetry(nonce, genesis);
     }else{
       st('w-fstatus','claim response: '+JSON.stringify(j).slice(0,140),'err');
       wlog('faucet claim rejected/error');
