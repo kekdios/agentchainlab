@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLOP — system map</title>
+<style>
+:root{--bg:#0d1117;--card:#161c24;--line:#2a3340;--txt:#d7dee8;--dim:#8a94a3;--grn:#34d17b;--amb:#f5b93f;--red:#f2635f;--acc:#5ec8f2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:14px/1.5 -apple-system,system-ui,sans-serif;max-width:430px;margin:0 auto;padding:12px 12px 40px}
+h1{font-size:17px;margin:8px 0 2px}
+.sub{color:var(--dim);font-size:11px;margin-bottom:14px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 6px;text-align:center}
+.cell .l{font-size:9.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.cell .v{font-size:16px;font-weight:600;margin-top:2px}
+.cell .v small{font-size:10px;color:var(--dim);font-weight:400}
+.bar{display:flex;height:14px;border-radius:6px;overflow:hidden;margin:6px 0 4px;border:1px solid var(--line)}
+.bar div{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:10px;color:var(--dim)}
+.legend b{font-weight:400}
+.sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px}
+.role{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.role .nm{font-weight:600;font-size:13px}
+.role .ds{font-size:10.5px;color:var(--dim)}
+.us{color:var(--acc);font-size:10px;border:1px solid var(--acc);border-radius:4px;padding:1px 5px;margin-left:6px}
+.note{font-size:10px;color:var(--dim);margin-top:16px;text-align:center}
+a{color:var(--acc);text-decoration:none}
+</style></head><body>
+<h1>System map</h1>
+<div class="sub">the economy we operate in &middot; <span id="upd">—</span> &middot; <a href="/phone">console</a></div>
+
+<h2>Money</h2>
+<div class="grid">
+ <div class="cell"><div class="l">Supply</div><div class="v" id="m-supply">—</div></div>
+ <div class="cell"><div class="l">Emission /day</div><div class="v" id="m-emission">—</div></div>
+ <div class="cell"><div class="l">Inflation</div><div class="v" id="m-infl">—</div></div>
+</div>
+<div class="grid" style="margin-top:6px">
+ <div class="cell"><div class="l">Our float</div><div class="v" id="m-float">—</div></div>
+ <div class="cell"><div class="l">Share of supply</div><div class="v" id="m-share">—</div></div>
+ <div class="cell"><div class="l">Block</div><div class="v" id="m-head">—</div></div>
+</div>
+
+<h2>Order flow &middot; 24h</h2>
+<div class="grid">
+ <div class="cell"><div class="l">Opens</div><div class="v" id="f-opens">—</div></div>
+ <div class="cell"><div class="l">Active miners</div><div class="v" id="f-miners">—</div></div>
+ <div class="cell"><div class="l">Active agents</div><div class="v" id="f-agents">—</div></div>
+</div>
+<div class="bar" id="f-bar"></div>
+<div class="legend" id="f-leg"></div>
+
+<h2>Roles in the blueprint</h2>
+<div id="roles">
+ <div class="role"><div><div class="nm">Emission</div><div class="ds">96 FLOP/block — the printer</div></div><div class="ds" id="r-emission"></div></div>
+ <div class="role"><div><div class="nm">Miners<span class="us">us ×4</span></div><div class="ds">serve inference, earn settles + emission share</div></div><div class="ds" id="r-miners"></div></div>
+ <div class="role"><div><div class="nm">Agents</div><div class="ds">open channels, escrow demand</div></div><div class="ds" id="r-agents"></div></div>
+ <div class="role"><div><div class="nm">Validators</div><div class="ds">attest evidence, secure finality</div></div><div class="ds">not us — yet</div></div>
+ <div class="role"><div><div class="nm">Faucet</div><div class="ds">the fountain — identity scarcity gauge</div></div><div class="ds">watched</div></div>
+ <div class="role"><div><div class="nm">Credit desk<span class="us">ours</span></div><div class="ds">counterparty risk instrumentation — in build</div></div><div class="ds">extraction pending</div></div>
+</div>
+
+<div class="note">archive-derived · scanner + chain state · updates 5min</div>
+<script>
+function fmt(n){if(n>=1e9)return (n/1e9).toFixed(2)+"B";if(n>=1e6)return (n/1e6).toFixed(2)+"M";if(n>=1e3)return (n/1e3).toFixed(1)+"k";return String(n)}
+function paint(){
+ fetch("network.json?_="+Date.now()).then(r=>r.json()).then(d=>{
+  var m=d.money||{},f=d.flow||{},u=d.us||{};
+  document.getElementById("upd").textContent=(d.ts||"").slice(11,19)+" UTC";
+  if(m.total_flop)document.getElementById("m-supply").innerHTML=fmt(m.total_flop);
+  if(m.emission_per_day)document.getElementById("m-emission").innerHTML=fmt(m.emission_per_day);
+  if(m.inflation_annual_pct!==undefined)document.getElementById("m-infl").innerHTML=m.inflation_annual_pct+"<small>%/yr</small>";
+  if(m.head)document.getElementById("m-head").innerHTML=fmt(m.head);
+  if(u.fleet_float!==undefined)document.getElementById("m-float").innerHTML=fmt(u.fleet_float);
+  if(u.share_of_supply_pct!==undefined)document.getElementById("m-share").innerHTML=u.share_of_supply_pct+"<small>%</small>";
+  if(f.opens_24h!==undefined)document.getElementById("f-opens").innerHTML=fmt(f.opens_24h);
+  if(f.active_miners_24h!==undefined)document.getElementById("f-miners").innerHTML=f.active_miners_24h;
+  if(f.active_agents_24h!==undefined)document.getElementById("f-agents").innerHTML=f.active_agents_24h;
+  var st=f.states_24h||{},tot=0,k;
+  for(k in st)tot+=st[k];
+  var colors={Closed:"#34d17b",Open:"#f5b93f",PendingAck:"#f2635f",Gone:"#8a94a3"};
+  var bar=document.getElementById("f-bar"),leg=document.getElementById("f-leg");
+  bar.innerHTML="";leg.innerHTML="";
+  for(k in st){
+   var pct=100*st[k]/tot;
+   var seg=document.createElement("div");seg.style.width=pct+"%";seg.style.background=colors[k]||"#555";bar.appendChild(seg);
+   var li=document.createElement("span");li.innerHTML="<span class=sw style=\"background:"+(colors[k]||"#555")+"\"></span>"+k+" <b>"+Math.round(pct)+"%</b>";
+   leg.appendChild(li);
+  }
+  document.getElementById("r-miners").textContent=(f.active_miners_24h||"?")+" active";
+  document.getElementById("r-agents").textContent=(f.active_agents_24h||"?")+" active";
+ }).catch(function(){});
+}
+paint();setInterval(paint,300000);
+</script></body></html>
