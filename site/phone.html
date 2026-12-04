@@ -531,6 +531,12 @@ body {
               <button class="wbtn secondary" id="w-reveal">Reveal seed phrase</button>
               <div class="wseed" id="w-seed"></div>
               <button class="wbtn secondary" id="w-regen" style="color:var(--bad)">Generate new wallet (destroys local key)</button>
+              <button class="wbtn secondary" id="w-importbtn">Import seed phrase</button>
+              <div id="w-importbox" style="display:none;margin-top:8px">
+                <textarea id="w-importseed" rows="3" placeholder="twelve or twenty-four words, space separated" style="width:100%;background:var(--bg-input,#0b1220);color:inherit;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px;font-family:inherit;font-size:12px;box-sizing:border-box"></textarea>
+                <button class="wbtn" id="w-importgo" style="margin-top:6px">Import (replaces local key)</button>
+                <div class="wstatus dim" id="w-imporstatus"></div>
+              </div>
             </div>
           </div>
 
@@ -915,6 +921,24 @@ document.getElementById('w-regen').onclick=function(){
   localStorage.removeItem(LS_KEY);
   localStorage.removeItem(LS_CLAIM);
   location.reload();
+};
+
+document.getElementById('w-importbtn').onclick=function(){
+  var b=document.getElementById('w-importbox');
+  b.style.display=b.style.display==='none'?'block':'none';
+};
+document.getElementById('w-importgo').onclick=function(){
+  var v=(document.getElementById('w-importseed').value||'').trim().toLowerCase().replace(/\s+/g,' ');
+  var n=v?v.split(' ').length:0;
+  var st=document.getElementById('w-imporstatus');
+  if(n!==12&&n!==24){ st.textContent='expected 12 or 24 words, got '+n; st.style.color='var(--bad)'; return; }
+  if(!confirm('Replace the current local key with this seed? The old key is destroyed unless you saved it.'))return;
+  try{
+    localStorage.setItem(LS_KEY,v);
+    wlog('seed imported');
+    document.getElementById('w-importseed').value='';
+    location.reload();
+  }catch(e){ st.textContent=String(e).slice(0,120); st.style.color='var(--bad)'; }
 };
 
 /* ---- faucet ----
