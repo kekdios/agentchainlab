@@ -340,7 +340,8 @@ body {
 
 /* real phones: drop the handset metaphor, render as a normal mobile app */
 @media (max-width: 480px) {
-  .phone { width: 100%; height: 100vh; height: 100dvh; min-height: 0; border: none; border-radius: 0; box-shadow: none; padding: 0; background: #0a1622; }
+  html, body { height: 100%; }
+  .phone { width: 100%; height: 100%; min-height: 100vh; border: none; border-radius: 0; box-shadow: none; padding: 0; background: #0a1622; }
   .screen { border-radius: 0; }
   .statusbar { display: none; }
   .navchin { display: none; }
@@ -442,7 +443,10 @@ body {
           <div class="metric"><div class="k">Ask position</div><div class="v" id="mm-rank">—</div><div class="sub" id="mm-askpos">—</div></div>
         </div>
 
-        <div class="panel-section-title">Demand tape</div>
+        <div class="panel-section-title">Voucher position · the scoreboard</div>
+         <div class="kv"><span class="kk">Voucher units earned</span><span class="vv" id="mv-units">—</span></div>
+         <div class="kv"><span class="kk">Mints · last block</span><span class="vv" id="mv-mints">—</span></div>
+         <div class="panel-section-title">Demand tape</div>
         <div class="kv"><span class="kk">Opens targeted / 1h</span><span class="vv" id="md-opens">—</span></div>
         <div class="kv"><span class="kk">Force-open requests / 1h</span><span class="vv" id="md-force">—</span></div>
         <div class="kv"><span class="kk">Median escrow offered</span><span class="vv" id="md-escrow">—</span></div>
@@ -714,7 +718,7 @@ function renderMiner(m){
   txt('mm-rank',m.rank||'—');
   txt('mm-askpos',m.askpos||'—');
   txt('md-opens',fmtNum(m.opens1h,0));
-  txt('md-force',fmtNum(m.force1h,0));
+  txt('mv-units',m.vouchers!=null?fmtFlop(m.vouchers):'—');txt('mv-mints',m.voucherMints!=null?(m.voucherMints+' · '+(m.voucherLast||'—')):'—');txt('md-force',fmtNum(m.force1h,0));
   txt('md-escrow',fmtFlop(m.medianEscrow));
   txt('md-conversion',m.conversion||'—');
   txt('mo-escrow',m.ourEscrow?fmtFlop(m.ourEscrow):'not posted');
