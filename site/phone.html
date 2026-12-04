@@ -528,6 +528,7 @@ body {
               <div class="waddr" id="w-addr">—</div>
               <div class="wbal"><span id="w-bal">—</span><span class="u"> FLOP</span></div>
               <div class="wsub" id="w-balsub">testnet — no monetary value</div>
+              <div class="wsub" id="w-vouch"></div>
               <button class="wbtn secondary" id="w-copy">Copy address</button>
               <button class="wbtn secondary" id="w-reveal">Reveal seed phrase</button>
               <div class="wseed" id="w-seed"></div>
@@ -880,6 +881,15 @@ async function walletInit(){
   var kr=new libs.Keyring({type:'sr25519',ss58Format:42});
   pair=kr.addFromMnemonic(seed);
   document.getElementById('w-addr').textContent=pair.address;
+    // voucher position for THIS wallet — buyer tape, same ledger as the miners
+    (function(addr){
+      var el=document.getElementById('w-vouch'); if(!el||!addr||addr.length<20) return;
+      fetch('https://testnet.flopscan.io/api/vouchers/'+addr).then(function(r){return r.json();}).then(function(v){
+        var u=(v.totalUnits||v.units||0)/1e18, n=(v.recent||[]).length;
+        if(u>0){ el.textContent='🎟 '+u.toLocaleString(undefined,{maximumFractionDigits:2})+' voucher units — buyer tape is scoring'; }
+        else { el.textContent='no vouchers yet — spend on inference to start buyer tape'; }
+      }).catch(function(){ el.textContent=''; });
+    })(document.getElementById('w-addr').textContent.trim());
   document.getElementById('w-keystate').textContent='ready';
   document.getElementById('w-send').disabled=false;
   connectChain();
