@@ -708,7 +708,7 @@ function renderMiner(m){
   txt('mp-addr',m.addr||'address unavailable');
   txt('mp-mode',m.mode||'unknown');
   txt('mm-slack',fmtFlop(m.slack));
-  txt('mm-wallet',fmtFlop(m.balance)+' free · floor '+fmtFlop(m.floor));
+  txt('mm-wallet',fmtFlop(m.balance)+' free · floor '+fmtFlop(m.floor)+(m.vouchers!=null?' · '+fmtNum(m.vouchers,1)+' vouchers':''));
   txt('mm-cap',m.cap?fmtNum(m.cap,3)+' Gn/s':'—');
   txt('mm-gpu',m.gpu||'—');
   var mv=document.getElementById('mm-margin');
