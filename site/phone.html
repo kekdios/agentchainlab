@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Cache-Control" content="no-store" />
 <title>AgentChainLab — Phone</title>
 <link rel="icon" type="image/png" href="/favicon.png" />
 <meta name="description" content="Android phone emulator." />
@@ -640,6 +641,17 @@ function paintMiners(){
         el.title=fm+' — '+txt+(rec&&rec.pause_reason?' ('+rec.pause_reason+')':'');
       });
       sub.textContent=latest ? 'live · '+new Date(latest).toUTCString().slice(17,25)+' UTC' : '';
+      // voucher counts on the chips — the number that matters most, at glance level.
+      // cache-busted: neither browser nor app WebView may serve a stale scoreboard.
+      fetch('/market.json?t='+Date.now()).then(function(r){return r.json();}).then(function(mk){
+        var miners=mk.miners||{};
+        ['M01','M02','M03','M04'].forEach(function(key){
+          var st=document.getElementById('s-'+key), rec=miners[key];
+          if(st && rec && typeof rec.vouchers==='number'){
+            st.textContent=st.textContent.split(' · ')[0]+' · '+rec.vouchers.toLocaleString(undefined,{maximumFractionDigits:0})+' v';
+          }
+        });
+      }).catch(function(){});
     })
     .catch(function(){
       // health.json missing — fall back to fleet board state
