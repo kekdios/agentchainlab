@@ -764,7 +764,7 @@ function initCollapsibleSections(){
     head.setAttribute('role','button');
     head.setAttribute('tabindex','0');
     head.innerHTML='<span class="sect-label">'+head.textContent.trim()+'</span><span class="chev">›</span>';
-    setSectionOpen(head,false);
+    setSectionOpen(head, head.textContent.indexOf("Voucher position")!==-1);
     head.onclick=function(){ setSectionOpen(head,!head.classList.contains('open')); };
     head.onkeydown=function(ev){
       if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); setSectionOpen(head,!head.classList.contains('open')); }
