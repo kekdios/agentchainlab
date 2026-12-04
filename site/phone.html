@@ -932,7 +932,13 @@ document.getElementById('w-importgo').onclick=function(){
   var n=v?v.split(' ').length:0;
   var st=document.getElementById('w-imporstatus');
   if(n!==12&&n!==24){ st.textContent='expected 12 or 24 words, got '+n; st.style.color='var(--bad)'; return; }
-  if(!confirm('Replace the current local key with this seed? The old key is destroyed unless you saved it.'))return;
+  var btn=document.getElementById('w-importgo');
+  if(!btn.dataset.armed){
+    btn.dataset.armed='1';
+    btn.textContent='Really replace key? Tap again to confirm';
+    setTimeout(function(){ btn.dataset.armed=''; btn.textContent='Import (replaces local key)'; },5000);
+    return;
+  }
   try{
     localStorage.setItem(LS_KEY,v);
     wlog('seed imported');
